@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shardana Quad – Feedback</title>
+<meta name="theme-color" content="#121212">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#121212;color:#fff;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center}
+.w{width:100%;max-width:440px;padding:22px 18px 40px;text-align:center}
+.logo{width:210px;max-width:70%;margin:4px auto 8px;display:block}
+h1{font-size:22px;margin:10px 0 6px}
+p{color:#cfcfcf;line-height:1.45;margin:6px 0}
+.card{background:#1e1e1e;border:1px solid #2c2c2c;border-radius:16px;padding:18px;margin-top:16px}
+.st{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+.st button{background:none;border:0;font-size:44px;line-height:1;color:#555;cursor:pointer;padding:0 2px}
+.st button.on{color:#f5a623}
+#lab{min-height:20px;color:#f5a623;font-weight:bold}
+textarea,input{width:100%;border-radius:10px;border:1px solid #3a3a3a;background:#121212;color:#fff;font-size:16px;padding:11px;margin-top:10px;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:bold;margin-top:14px;cursor:pointer;text-decoration:none;color:#fff;background:#558b2f}
+.btn:disabled{opacity:.5}
+.btn.alt{background:#fff;color:#121212}
+.err{color:#ff8a80;margin-top:10px;min-height:18px}
+.lang{position:absolute;top:12px;right:14px;font-size:13px}
+.lang a{color:#9ccc65;margin-left:8px;text-decoration:none}
+#ok{display:none}
+</style>
+</head>
+<body>
+<div class="lang"><a href="#" data-l="it">IT</a><a href="#" data-l="en">EN</a></div>
+<div class="w">
+  <img class="logo" src="logo.png" alt="Shardana Quad">
+  <div id="form">
+    <h1 id="t_tit"></h1>
+    <p id="t_sub"></p>
+    <div class="card">
+      <div class="st" id="stars"></div>
+      <div id="lab"></div>
+      <input id="nome" style="display:none">
+      <textarea id="com"></textarea>
+      <button class="btn" id="invia" disabled></button>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+  <div id="ok" class="card">
+    <h1 id="t_grazie"></h1>
+    <p id="t_grazie2"></p>
+    <a class="btn alt" id="rev" style="display:none" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+<script>
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbwL2iKkeKYK4bu7LTTJq45wVKyplC1OCvcJCu0tUwcXrruDHy2zcjXqlaGnVwrKv1IW/exec';
+  var P=new URLSearchParams(location.search);
+  var B=(P.get('b')||'').replace(/[^A-Za-z0-9]/g,'');
+  var L=P.get('l')||((navigator.language||'').slice(0,2)=='it'?'it':'en');
+  var S=0, INFO={};
+  var T={
+    it:{tit:'Com’è andata?',sub:'Il tuo parere aiuta Shardana Quad a migliorare. Ci vuole un minuto.',subN:function(n,e){return 'Ciao '+n+'! Com’è andata l’escursione '+e+'? Ci vuole un minuto.';},lab:['','Male','Così così','Bene','Molto bene','Fantastico!'],com:'Raccontaci qualcosa (facoltativo)',nome:'Il tuo nome',invia:'Invia',inviando:'Invio…',scegli:'Tocca le stelle per votare',grazie:'Grazie!',grazie2:'Abbiamo ricevuto il tuo feedback.',grazieTop:'Ci fa davvero piacere! Se ti va, lascia una recensione pubblica: per noi è preziosissima.',rev:'Lascia una recensione',errore:'Invio non riuscito. Controlla la connessione e riprova.'},
+    en:{tit:'How was it?',sub:'Your feedback helps Shardana Quad get even better. It takes one minute.',subN:function(n,e){return 'Hi '+n+'! How was your '+e+' tour? It takes one minute.';},lab:['','Bad','So-so','Good','Very good','Amazing!'],com:'Tell us more (optional)',nome:'Your name',invia:'Send',inviando:'Sending…',scegli:'Tap the stars to rate',grazie:'Thank you!',grazie2:'We received your feedback.',grazieTop:'We’re so happy you enjoyed it! If you can, please leave a public review – it means a lot to us.',rev:'Leave a review',errore:'Could not send. Check your connection and try again.'}
+  };
+  function $(i){return document.getElementById(i);}
+  function testi(){
+    var t=T[L]; document.documentElement.lang=L;
+    $('t_tit').textContent=t.tit;
+    $('t_sub').textContent=INFO.nome?t.subN(INFO.nome,INFO.esc):t.sub;
+    $('com').placeholder=t.com; $('nome').placeholder=t.nome;
+    $('invia').textContent=t.invia; $('lab').textContent=S?t.lab[S]:t.scegli;
+    $('t_grazie').textContent=t.grazie; $('rev').textContent=t.rev;
+  }
+  var st=$('stars');
+  for(var i=1;i<=5;i++){(function(n){var b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',n+' / 5');b.onclick=function(){S=n;[].forEach.call(st.children,function(x,j){x.classList.toggle('on',j<n);});$('invia').disabled=false;testi();};st.appendChild(b);})(i);}
+  [].forEach.call(document.querySelectorAll('.lang a'),function(a){a.onclick=function(e){e.preventDefault();L=a.getAttribute('data-l');testi();};});
+  if(!B)$('nome').style.display='block';
+  function api(o){return fetch(API+'?t='+Date.now()+'&fb='+encodeURIComponent(JSON.stringify(o)),{credentials:'omit'}).then(function(r){return r.json();});}
+  if(B)api({b:B,peek:1}).then(function(r){if(r.ok&&r.r&&r.r.nome){INFO=r.r;testi();}}).catch(function(){});
+  $('invia').onclick=function(){
+    if(!S)return; var b=$('invia'); b.disabled=true; b.textContent=T[L].inviando; $('err').textContent='';
+    api({b:B,s:S,c:$('com').value.trim(),n:$('nome').value.trim(),l:L}).then(function(r){
+      if(!r.ok)throw new Error(r.e);
+      $('form').style.display='none'; $('ok').style.display='block';
+      $('t_grazie2').textContent=S>=4?T[L].grazieTop:T[L].grazie2;
+      if(S>=4&&r.r&&r.r.review){$('rev').href=r.r.review;$('rev').style.display='block';}
+      else if(S>=4)$('t_grazie2').textContent=T[L].grazie2;
+    }).catch(function(){b.disabled=false;b.textContent=T[L].invia;$('err').textContent=T[L].errore;});
+  };
+  testi();
+})();
+</script>
+</body>
+</html>
