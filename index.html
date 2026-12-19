@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shardana Quad</title>
+<meta name="theme-color" content="#121212">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Shardana Quad">
+<style>
+html,body{margin:0;height:100%;background:#121212;overflow:hidden}
+#app{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;background:#f2f2ef}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Arial,Helvetica,sans-serif}
+#splash img{width:180px;height:180px;border-radius:24px}
+#msg{margin-top:18px;font-size:15px;color:#bbb;text-align:center;padding:0 24px}
+#msg button{margin-top:14px;font-size:16px;padding:10px 22px;border:0;border-radius:10px;background:#7cb342;color:#fff}
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><div id="msg">Caricamento…</div></div>
+<iframe id="app" title="Shardana Quad"></iframe>
+<script>
+(function(){
+  var URL_APP='https://script.google.com/macros/s/AKfycbwL2iKkeKYK4bu7LTTJq45wVKyplC1OCvcJCu0tUwcXrruDHy2zcjXqlaGnVwrKv1IW/exec?v=html';
+  var KEY='sqHtml', shown=false;
+  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function put(h){try{localStorage.setItem(KEY,h)}catch(e){}}
+  function show(h){
+    if(shown)return; shown=true;
+    var f=document.getElementById('app');
+    f.onload=function(){f.style.display='block';document.getElementById('splash').style.display='none';};
+    f.srcdoc=h;
+  }
+  function fail(){
+    if(shown)return;
+    document.getElementById('msg').innerHTML='Connessione assente o lenta.<br><button onclick="location.reload()">Riprova</button>';
+  }
+  var cached=get();
+  if(cached)show(cached);
+  fetch(URL_APP+'&t='+Date.now(),{credentials:'omit',cache:'no-store'})
+    .then(function(r){if(!r.ok)throw 0;return r.text();})
+    .then(function(h){
+      if(h.indexOf('<html')<0)throw 0;
+      var changed=h!==cached; put(h);
+      if(!shown)show(h);
+      else if(changed){
+        // versione nuova: la mostro subito se l'app e' appena stata aperta
+        if(performance.now()<4000){shown=false;show(h);}
+      }
+    })
+    .catch(fail);
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+</script>
+</body>
+</html>
